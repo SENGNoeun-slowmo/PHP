@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function(){
+        $("button").click(function(){
+        $.get("dataajax.php",function(data){
+            $("#result").html(data);
+        });
+    });
+    });
+   
+</script>
+</head>
+<body><h1>Jquery Ajex $.get()</h1>
+
+    <button> click to get data</button>
+    <div id="result">data will be here</div>
+    
+</body>
+</html>

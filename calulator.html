@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <input type="number" id="num1" placeholder="Enter first number">
+    <input type="number" id="num2" placeholder="Enter second number">
+    <br>
+    
+    <input type="radio" name="operation" value="+"> (+)
+    <input type="radio" name="operation" value="-"> (-)
+    <input type="radio" name="operation" value="*"> (*)
+    <input type="radio" name="operation" value="/"> (/)
+    <br>
+    
+    <button>Calculate</button>
+    <div id="result"></div>
+
+    <script>
+        function numberToKhmer(num) {
+            const ones = ["សូន្យ", "មួយ", "ពីរ", "បី", "បួន", "ប្រាំ", "ប្រាំមួយ", "ប្រាំពីរ", "ប្រាំបី", "ប្រាំបួន"];
+            const teens = ["ដប់", "ដប់មួយ", "ដប់ពីរ", "ដប់បី", "ដប់បួន", "ដប់ប្រាំ", "ដប់ប្រាំមួយ", "ដប់ប្រាំពីរ", "ដប់ប្រាំបី", "ដប់ប្រាំបួន"];
+            const tens = ["", "", "ម្ភៃ", "សាមសិប", "សែសិប", "ហាសិប", "ហុកសិប", "ចិតសិប", "ប៉ែតសិប", "កៅសិប"];
+            const scales = ["", "រយ", "ពាន់", "ម៉ឺន", "សែន", "លាន", "កោដិ"];
+
+            if (num < 0) return "អវិជ្ជមាន " + numberToKhmer(-num);
+            if (num < 10) return ones[num];
+            if (num < 20) return teens[num - 10];
+            if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 === 0 ? "" : " " + ones[num % 10]);
+
+            let result = "";
+            let numStr = num.toString();
+            let numLength = numStr.length;
+            let numArray = numStr.split("").reverse();
+
+            for (let i = 0; i < numLength; i++) {
+                let digit = parseInt(numArray[i]);
+                let position = i % 3;
+
+                if (digit !== 0) {
+                    if (position === 0) {
+                        result = ones[digit] + (i === 0 ? "" : " ") + result;
+                    } else if (position === 1) {
+                        if (digit === 1) {
+                            result = teens[parseInt(numArray[i - 1])] + " " + result;
+                        } else {
+                            result = tens[digit] + " " + result;
+                        }
+                    } else if (position === 2) {
+                        result = ones[digit] + " " + scales[1] + " " + result;
+                    }
+                }
+
+                if (i % 3 === 2 && numArray[i + 1] !== "0" && numArray[i + 2] !== "0") {
+                    result = scales[Math.floor(i / 3) + 2] + " " + result;
+                }
+            }
+
+            return result.trim();
+        }
+
+        $(function () {
+            $("button").click(function () {
+                var num1 = $("#num1").val()*1;
+                var num2 = $("#num2").val()*1;
+                var operation = $("input[name='operation']:checked").val();
+                var result;
+
+                if (isNaN(num1) || isNaN(num2)) {
+                    result = "សូមបញ្ចូលលេខត្រឹមត្រូវ!";
+                } else {
+                    switch (operation) {
+                        case "+":
+                            result = num1 + num2;
+                            break;
+                        case "-":
+                            result = num1 - num2;
+                            break;
+                        case "*":
+                            result = num1 * num2;
+                            break;
+                        case "/":
+                            result = num2 !== 0 ? num1 / num2 : "មិនអាចចែកនឹងសូន្យបាន!";
+                            break;
+                        default:
+                            result = "សូមជ្រើសរើសប្រមាណវិធី!";
+                    }
+                }
+
+                var output = isNaN(result) ? result : numberToKhmer(Math.round(result));
+                $("#result").html(output);
+            });
+        });
+        console.log(numberToKhmer(5));        // "ប្រាំ"
+console.log(numberToKhmer(12));       // "ដប់ពីរ"
+console.log(numberToKhmer(25));       // "ម្ភៃប្រាំ"
+console.log(numberToKhmer(105));      // "មួយរយប្រាំ"
+console.log(numberToKhmer(1_250));    // "មួយពាន់ពីររយហាសិប"
+console.log(numberToKhmer(10_000));   // "ដប់ម៉ឺន"
+console.log(numberToKhmer(123_456));  // "មួយសែនពីរម៉ឺនបីពាន់បួនរយហាសិបប្រាំ"
+console.log(numberToKhmer(1_000_000)); // "មួយលាន"
+console.log(numberToKhmer(9_876_543)); // "ប្រាំកោដិប្រាំលានបីសែនបួនម៉ឺនបីពាន់បីរយបី"
+
+    </script>
+
+</body>
+</html>
